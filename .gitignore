@@ -5,3 +5,10 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .streamlit/secrets.toml
+.agent/
+.agents/
+.claude/
+.codex/
+.gemini/
+.hermes/
+.impeccable/
