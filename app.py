@@ -14,7 +14,7 @@ from agent import ConfiguracaoError, conversar, criar_agente
 
 ASSETS = Path(__file__).parent / "assets"
 LOGO_PATH = ASSETS / "logo-galaxia.png"
-KIT_PATH = ASSETS / "kit-astronomico.png"
+HERO_PATH = ASSETS / "gato-astrologo.png"
 FASES_DIR = ASSETS / "fases"
 CEU_DIR = ASSETS / "ceu"
 
@@ -328,10 +328,10 @@ def _injetar_estilo() -> None:
             pointer-events: none;
         }
         .hero-art img {
-            width: min(345px, 86%);
+            width: min(410px, 90%);
             height: auto;
             position: relative;
-            filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.55));
+            filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.6));
         }
 
         /* Chat minimalista cinza escuro */
@@ -640,9 +640,9 @@ if not em_conversa:
         else:
             st.warning("Digite o nome de uma cidade acima (ex.: Cuiabá, São Paulo ou Lisboa) para consultar.")
 
-    if KIT_PATH.exists():
+    if HERO_PATH.exists():
         st.markdown(
-            f'<div class="hero-art"><img src="data:image/png;base64,{_img_b64(KIT_PATH)}" alt="Kit Astronômico"></div>',
+            f'<div class="hero-art"><img src="data:image/png;base64,{_img_b64(HERO_PATH)}" alt="Gato Astrólogo"></div>',
             unsafe_allow_html=True,
         )
 else:
