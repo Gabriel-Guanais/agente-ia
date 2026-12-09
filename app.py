@@ -4,6 +4,8 @@ Execução local:  streamlit run app.py
 """
 
 import base64
+import html
+import re
 from pathlib import Path
 
 import streamlit as st
@@ -13,6 +15,25 @@ from agent import ConfiguracaoError, conversar, criar_agente
 ASSETS = Path(__file__).parent / "assets"
 LOGO_PATH = ASSETS / "logo-galaxia.png"
 KIT_PATH = ASSETS / "kit-astronomico.png"
+FASES_DIR = ASSETS / "fases"
+CEU_DIR = ASSETS / "ceu"
+
+IMAGENS_LUA = {
+    "lua nova": FASES_DIR / "lua-nova.jpg",
+    "crescente côncava": FASES_DIR / "lua-crescente-concava.jpg",
+    "quarto crescente": FASES_DIR / "lua-quarto-crescente.jpg",
+    "crescente gibosa": FASES_DIR / "lua-crescente-gibosa.jpg",
+    "lua cheia": FASES_DIR / "lua-cheia.jpg",
+    "minguante gibosa": FASES_DIR / "lua-minguante-gibosa.jpg",
+    "quarto minguante": FASES_DIR / "lua-quarto-minguante.jpg",
+    "minguante côncava": FASES_DIR / "lua-minguante-concava.jpg",
+}
+
+IMAGENS_CEU = {
+    "BOM": (CEU_DIR / "ceu-limpo.jpg", "Céu limpo"),
+    "REGULAR": (CEU_DIR / "ceu-parcial.jpg", "Parcialmente nublado"),
+    "RUIM": (CEU_DIR / "ceu-nublado.jpg", "Céu encoberto"),
+}
 
 st.set_page_config(
     page_title="AstroGuia — Observação do céu",
@@ -341,6 +362,56 @@ def _injetar_estilo() -> None:
             margin-bottom: 0.65rem;
             white-space: pre-wrap;
         }
+
+        /* Cards visuais padronizados (Lua e Nuvens) */
+        .visual-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 0.7rem;
+            margin: 0.15rem 0 0.95rem 0;
+        }
+        .visual-card {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            background: #141414;
+            border: 1px solid #2A2A2A;
+            border-radius: 10px;
+            padding: 0.65rem;
+        }
+        .visual-card img {
+            width: 82px;
+            height: 82px;
+            flex-shrink: 0;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid #2D2D2D;
+            background: #181818;
+        }
+        .visual-card-meta {
+            min-width: 0;
+        }
+        .visual-card-kicker {
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #9A9A9A;
+            margin-bottom: 0.18rem;
+        }
+        .visual-card-title {
+            font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif;
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: #F3F3F3;
+            line-height: 1.2;
+            margin-bottom: 0.22rem;
+        }
+        .visual-card-sub {
+            font-size: 0.78rem;
+            color: #B0B0B0;
+            line-height: 1.35;
+        }
         </style>""",
         unsafe_allow_html=True,
     )
@@ -355,6 +426,89 @@ def _formatar_args(args: dict) -> str:
     if not args:
         return "Sem parâmetros adicionais"
     return " · ".join(f"{k}: {v}" for k, v in args.items())
+
+
+def _card_lua(resultado: str) -> dict | None:
+    m = re.search(r"Lua em (\d{2}/\d{2}/\d{4}):\s*([^,]+),\s*(\d+)% iluminada", resultado)
+    if not m:
+        return None
+    data_str, fase, ilum = m.group(1), m.group(2).strip(), m.group(3)
+    img_path = IMAGENS_LUA.get(fase.lower())
+    if not img_path or not img_path.exists():
+        return None
+    cheia = re.search(r"Próxima Lua Cheia:\s*(\d{2}/\d{2})", resultado)
+    nova = re.search(r"Próxima Lua Nova:\s*(\d{2}/\d{2})", resultado)
+    extras = []
+    if cheia:
+        extras.append(f"Cheia {cheia.group(1)}")
+    if nova:
+        extras.append(f"Nova {nova.group(1)}")
+    sub = " · ".join(extras) if extras else f"Data: {data_str}"
+    return {
+        "kicker": "Fase da Lua",
+        "titulo": f"{fase} · {ilum}%",
+        "sub": sub,
+        "img": img_path,
+        "alt": f"Lua na fase {fase}",
+    }
+
+
+def _card_ceu(resultado: str) -> dict | None:
+    av = re.search(r"Avaliação:\s*(BOM|REGULAR|RUIM)", resultado)
+    if not av:
+        return None
+    nivel = av.group(1)
+    img_path, rotulo = IMAGENS_CEU[nivel]
+    if not img_path.exists():
+        return None
+    nuv = re.search(r"Cobertura média de nuvens:\s*(\d+)%", resultado)
+    melhor = re.search(r"Horário mais limpo:\s*([^\n(]+)", resultado)
+    partes = []
+    if nuv:
+        partes.append(f"{nuv.group(1)}% nuvens")
+    if melhor:
+        partes.append(f"Melhor: {melhor.group(1).strip()}")
+    return {
+        "kicker": "Condição do céu",
+        "titulo": rotulo,
+        "sub": " · ".join(partes) if partes else "Previsão noturna",
+        "img": img_path,
+        "alt": rotulo,
+    }
+
+
+def mostrar_cards_visuais(ferramentas: list[dict]) -> None:
+    if not ferramentas:
+        return
+    card_ceu = None
+    card_lua = None
+    for f in ferramentas:
+        res = f.get("resultado") or ""
+        if not res or res.startswith("ERRO"):
+            continue
+        if f.get("nome") == "previsao_noite" and card_ceu is None:
+            card_ceu = _card_ceu(res)
+        elif f.get("nome") == "fase_da_lua" and card_lua is None:
+            card_lua = _card_lua(res)
+
+    cards = [c for c in (card_ceu, card_lua) if c]
+    if not cards:
+        return
+
+    blocos = []
+    for c in cards:
+        b64 = _img_b64(c["img"])
+        blocos.append(
+            '<div class="visual-card">'
+            f'<img src="data:image/jpeg;base64,{b64}" alt="{html.escape(c["alt"])}">'
+            '<div class="visual-card-meta">'
+            f'<div class="visual-card-kicker">{html.escape(c["kicker"])}</div>'
+            f'<div class="visual-card-title">{html.escape(c["titulo"])}</div>'
+            f'<div class="visual-card-sub">{html.escape(c["sub"])}</div>'
+            "</div>"
+            "</div>"
+        )
+    st.markdown(f'<div class="visual-cards">{"".join(blocos)}</div>', unsafe_allow_html=True)
 
 
 def mostrar_ferramentas(ferramentas: list[dict]) -> None:
@@ -494,6 +648,8 @@ if not em_conversa:
 else:
     for m in st.session_state.mensagens:
         with st.chat_message(m["role"], avatar=avatar_usuario if m["role"] == "user" else avatar_assistente):
+            if m["role"] == "assistant":
+                mostrar_cards_visuais(m.get("ferramentas", []))
             st.markdown(m["content"])
             mostrar_ferramentas(m.get("ferramentas", []))
 
@@ -520,6 +676,7 @@ else:
                 st.session_state.ultima_pergunta_erro = pergunta
             else:
                 st.session_state.pop("ultima_pergunta_erro", None)
+                mostrar_cards_visuais(ferramentas)
                 st.markdown(texto)
                 mostrar_ferramentas(ferramentas)
 
