@@ -81,12 +81,12 @@ def _injetar_estilo(em_conversa: bool) -> None:
             -webkit-font-smoothing: antialiased;
         }
 
-        /* Fundo cinza escuro clean com bolinhas sutis e leve brilho */
+        /* Fundo bem escuro clean com bolinhas sutis e leve brilho */
         .stApp {
-            background-color: #141414;
+            background-color: #0A0A0A;
             background-image:
-                radial-gradient(ellipse 60% 42% at 50% 82%, rgba(240, 180, 76, 0.08), transparent 72%),
-                radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+                radial-gradient(ellipse 60% 42% at 50% 82%, rgba(240, 180, 76, 0.065), transparent 72%),
+                radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
             background-size: 100% 100%, 20px 20px;
         }
 
@@ -131,10 +131,10 @@ def _injetar_estilo(em_conversa: bool) -> None:
             padding: 0.26rem 0.65rem;
         }
 
-        /* Sidebar cinza escuro minimalista */
+        /* Sidebar escura minimalista */
         section[data-testid="stSidebar"] {
-            background-color: #0E0E0E;
-            border-right: 1px solid #222222;
+            background-color: #070707;
+            border-right: 1px solid #1A1A1A;
         }
         section[data-testid="stSidebar"] .block-container {
             padding-top: 1.2rem;
@@ -229,16 +229,16 @@ def _injetar_estilo(em_conversa: bool) -> None:
 
         /* Formulário central clean */
         div[data-testid="stForm"] {
-            background: rgba(24, 24, 24, 0.72);
-            border: 1px solid #262626;
+            background: rgba(16, 16, 16, 0.82);
+            border: 1px solid #202020;
             border-radius: 10px;
             padding: 0.95rem 1.1rem 1rem 1.1rem;
         }
 
         div[data-testid="stTextInput"] input,
         div[data-testid="stSelectbox"] > div > div {
-            background-color: #1E1E1E !important;
-            border: 1px solid #2F2F2F !important;
+            background-color: #151515 !important;
+            border: 1px solid #262626 !important;
             border-radius: 7px !important;
             color: #F2F2F2 !important;
             font-size: 0.88rem !important;
