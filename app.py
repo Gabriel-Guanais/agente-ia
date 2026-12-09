@@ -63,8 +63,12 @@ ROTULOS_TOOLS = {
 
 
 @st.cache_data(show_spinner=False)
+def _img_b64_cached(caminho: str, mtime: float) -> str:
+    return base64.b64encode(Path(caminho).read_bytes()).decode("ascii")
+
+
 def _img_b64(caminho: Path) -> str:
-    return base64.b64encode(caminho.read_bytes()).decode("ascii")
+    return _img_b64_cached(str(caminho), caminho.stat().st_mtime)
 
 
 def _injetar_estilo() -> None:
@@ -328,7 +332,7 @@ def _injetar_estilo() -> None:
             pointer-events: none;
         }
         .hero-art img {
-            width: min(560px, 96%);
+            width: min(660px, 100%);
             height: auto;
             position: relative;
             filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.6));
