@@ -46,305 +46,301 @@ def _img_b64(caminho: Path) -> str:
     return base64.b64encode(caminho.read_bytes()).decode("ascii")
 
 
-def _injetar_estilo(em_conversa: bool) -> None:
-    padding_inferior = "6.5rem" if em_conversa else "2rem"
+def _injetar_estilo() -> None:
     st.markdown(
-        f"""<style>
+        """<style>
         @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap');
 
-        html, body, [class*="css"] {{
+        html, body, [class*="css"] {
             font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             -webkit-font-smoothing: antialiased;
-        }}
+        }
 
-        /* Fundo noturno limpo com padrão sutil de bolinhas e leve brilho âmbar */
-        .stApp {{
-            background-color: #0C0F18;
+        /* Fundo cinza escuro clean com bolinhas sutis e leve brilho */
+        .stApp {
+            background-color: #141414;
             background-image:
-                radial-gradient(ellipse 56% 42% at 50% 74%, rgba(240, 180, 76, 0.08), transparent 72%),
-                radial-gradient(rgba(220, 228, 255, 0.055) 1px, transparent 1px);
+                radial-gradient(ellipse 56% 42% at 50% 68%, rgba(240, 180, 76, 0.06), transparent 72%),
+                radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
             background-size: 100% 100%, 20px 20px;
-        }}
+        }
 
-        /* Oculta chrome de desenvolvimento do Streamlit mantendo toggle da sidebar */
-        header[data-testid="stHeader"] {{ background: transparent; }}
+        header[data-testid="stHeader"] { background: transparent; }
         [data-testid="stAppDeployButton"],
         [data-testid="stToolbarActions"],
         .stDeployButton,
         #MainMenu,
-        footer {{
+        footer {
             display: none !important;
             visibility: hidden !important;
-        }}
+        }
 
-        .block-container {{
+        .block-container {
             max-width: 680px;
-            padding-top: 1.1rem;
-            padding-bottom: {padding_inferior};
-        }}
+            padding-top: 1rem;
+            padding-bottom: 6.5rem;
+        }
 
         /* Top bar discreta */
-        .topbar {{
+        .topbar {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding-bottom: 0.9rem;
-            margin-bottom: 0.4rem;
-        }}
-        .topbar-title {{
+            padding-bottom: 0.75rem;
+            margin-bottom: 0.25rem;
+        }
+        .topbar-title {
             font-size: 0.88rem;
             font-weight: 500;
-            color: #C7D0E2;
+            color: #C8C8C8;
             letter-spacing: -0.01em;
-        }}
-        .topbar-pill {{
+        }
+        .topbar-pill {
             font-size: 0.75rem;
-            color: #9AA6BD;
-            background: #131826;
-            border: 1px solid #222B40;
+            color: #9A9A9A;
+            background: #1C1C1C;
+            border: 1px solid #2A2A2A;
             border-radius: 6px;
             padding: 0.26rem 0.65rem;
-        }}
+        }
 
-        /* Sidebar minimalista */
-        section[data-testid="stSidebar"] {{
-            background-color: #080A11;
-            border-right: 1px solid #192033;
-        }}
-        section[data-testid="stSidebar"] .block-container {{
+        /* Sidebar cinza escuro minimalista */
+        section[data-testid="stSidebar"] {
+            background-color: #0E0E0E;
+            border-right: 1px solid #222222;
+        }
+        section[data-testid="stSidebar"] .block-container {
             padding-top: 1.2rem;
-        }}
-        .sidebar-brand {{
+        }
+        .sidebar-brand {
             display: flex;
             align-items: center;
             gap: 10px;
             padding: 0.2rem 0.35rem 1rem 0.35rem;
-        }}
-        .sidebar-brand img {{
+        }
+        .sidebar-brand img {
             width: 28px;
             height: 28px;
             object-fit: contain;
-        }}
-        .sidebar-brand span {{
+        }
+        .sidebar-brand span {
             font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif;
             font-weight: 700;
             font-size: 1.02rem;
-            color: #EEF1F8;
+            color: #F2F2F2;
             letter-spacing: -0.01em;
-        }}
-        .sidebar-label {{
+        }
+        .sidebar-label {
             font-size: 0.72rem;
             font-weight: 600;
             letter-spacing: 0.04em;
             text-transform: uppercase;
-            color: #94A0B8;
+            color: #8E8E8E;
             padding: 0.85rem 0.45rem 0.35rem 0.45rem;
-        }}
+        }
 
-        /* Alinhamento consistente à esquerda nos botões da sidebar */
-        section[data-testid="stSidebar"] div[data-testid="stButton"] > button {{
+        section[data-testid="stSidebar"] div[data-testid="stButton"] > button {
             background: transparent;
             border: 1px solid transparent;
-            color: #B8C2D6;
+            color: #BEBEBE;
             justify-content: flex-start !important;
             text-align: left !important;
-            padding: 0.48rem 0.6rem;
+            padding: 0.46rem 0.6rem;
             border-radius: 6px;
             font-size: 0.86rem;
             font-weight: 400;
             min-height: 40px;
             transition: background 0.12s ease, color 0.12s ease;
-        }}
-        section[data-testid="stSidebar"] div[data-testid="stButton"] > button p {{
+        }
+        section[data-testid="stSidebar"] div[data-testid="stButton"] > button p {
             text-align: left !important;
             width: 100%;
-        }}
-        section[data-testid="stSidebar"] div[data-testid="stButton"] > button:hover {{
-            background: #141927;
-            color: #F4F7FC;
-        }}
-        section[data-testid="stSidebar"] hr {{
-            border-color: #192033;
+        }
+        section[data-testid="stSidebar"] div[data-testid="stButton"] > button:hover {
+            background: #1B1B1B;
+            color: #F5F5F5;
+        }
+        section[data-testid="stSidebar"] hr {
+            border-color: #202020;
             margin: 1rem 0;
-        }}
-        .sidebar-credit {{
+        }
+        .sidebar-credit {
             font-size: 0.76rem;
-            color: #8E9AB0;
+            color: #8E8E8E;
             line-height: 1.45;
             padding: 0 0.45rem;
-        }}
+        }
 
-        /* Título hero editorial */
-        .hero-title {{
+        /* Título hero */
+        .hero-title {
             font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif;
-            font-size: clamp(1.9rem, 4vw, 2.45rem);
+            font-size: clamp(1.85rem, 3.8vw, 2.4rem);
             font-weight: 700;
             text-align: center;
-            color: #F3F5FA;
+            color: #F3F3F3;
             letter-spacing: -0.02em;
             line-height: 1.08;
-            margin: 0.25rem 0 0.45rem 0;
-        }}
-        .hero-sub {{
+            margin: 0.15rem 0 0.4rem 0;
+        }
+        .hero-sub {
             text-align: center;
-            color: #9AA6BD;
-            font-size: 0.9rem;
+            color: #9A9A9A;
+            font-size: 0.88rem;
             line-height: 1.45;
             max-width: 410px;
-            margin: 0 auto 1.35rem auto;
-        }}
+            margin: 0 auto 1.15rem auto;
+        }
 
-        /* Superfície sutil agrupando o formulário */
-        div[data-testid="stForm"] {{
-            background: rgba(18, 23, 37, 0.72);
-            border: 1px solid #20283E;
+        /* Formulário central clean */
+        div[data-testid="stForm"] {
+            background: rgba(24, 24, 24, 0.72);
+            border: 1px solid #262626;
             border-radius: 10px;
-            padding: 1.05rem 1.15rem 1.1rem 1.15rem;
-        }}
+            padding: 0.95rem 1.1rem 1rem 1.1rem;
+        }
 
-        /* Campos do formulário com alvo >= 44px e contraste AA */
         div[data-testid="stTextInput"] input,
-        div[data-testid="stSelectbox"] > div > div {{
-            background-color: #141926 !important;
-            border: 1px solid #28324A !important;
+        div[data-testid="stSelectbox"] > div > div {
+            background-color: #1E1E1E !important;
+            border: 1px solid #2F2F2F !important;
             border-radius: 7px !important;
-            color: #EEF1F8 !important;
+            color: #F2F2F2 !important;
             font-size: 0.88rem !important;
             min-height: 44px !important;
-        }}
-        div[data-testid="stTextInput"] input::placeholder {{
-            color: #8E9AB0 !important;
+        }
+        div[data-testid="stTextInput"] input::placeholder {
+            color: #8E8E8E !important;
             opacity: 1 !important;
-        }}
+        }
         div[data-testid="stTextInput"] input:focus,
-        div[data-testid="stSelectbox"] > div > div:focus-within {{
+        div[data-testid="stSelectbox"] > div > div:focus-within {
             border-color: #F0B44C !important;
-            outline: 2px solid rgba(240, 180, 76, 0.35) !important;
+            outline: 2px solid rgba(240, 180, 76, 0.3) !important;
             outline-offset: 1px !important;
-        }}
+        }
         div[data-testid="stTextInput"] label,
         div[data-testid="stSelectbox"] label,
-        div[data-testid="stRadio"] label {{
-            color: #B4BED2 !important;
+        div[data-testid="stRadio"] label {
+            color: #B2B2B2 !important;
             font-size: 0.78rem !important;
             font-weight: 500 !important;
-        }}
+        }
 
-        /* Radio horizontal responsivo com wrap */
-        div[data-testid="stRadio"] div[role="radiogroup"] {{
+        /* Radio horizontal responsivo */
+        div[data-testid="stRadio"] div[role="radiogroup"] {
             display: flex;
             flex-wrap: wrap;
             gap: 0.5rem;
             width: 100%;
-        }}
-        div[data-testid="stRadio"] div[role="radiogroup"] > label {{
+        }
+        div[data-testid="stRadio"] div[role="radiogroup"] > label {
             flex: 1 1 130px;
             min-height: 44px;
-            background: #141926;
-            border: 1px solid #28324A;
+            background: #1B1B1B;
+            border: 1px solid #2D2D2D;
             border-radius: 7px;
             padding: 0.48rem 0.75rem;
             justify-content: center;
             cursor: pointer;
             font-size: 0.84rem !important;
-            color: #B4BED2 !important;
+            color: #B2B2B2 !important;
             transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
-        }}
-        div[data-testid="stRadio"] div[role="radiogroup"] > label:has(input:checked) {{
-            background: #1C2336;
+        }
+        div[data-testid="stRadio"] div[role="radiogroup"] > label:has(input:checked) {
+            background: #242424;
             border-color: #F0B44C;
-            color: #F4F7FC !important;
-        }}
+            color: #F5F5F5 !important;
+        }
 
-        /* Botão principal do formulário (dourado lunar unificado) */
-        div[data-testid="stFormSubmitButton"] > button {{
+        /* Botão principal */
+        div[data-testid="stFormSubmitButton"] > button {
             background-color: #F0B44C;
             border: 1px solid #F0B44C;
-            color: #0C0F18;
+            color: #141414;
             border-radius: 7px;
             min-height: 44px;
             font-weight: 600;
             font-size: 0.9rem;
-            margin-top: 0.35rem;
-            transition: background 0.15s ease, transform 0.12s ease;
-        }}
-        div[data-testid="stFormSubmitButton"] > button:hover {{
+            margin-top: 0.3rem;
+            transition: background 0.15s ease;
+        }
+        div[data-testid="stFormSubmitButton"] > button:hover {
             background-color: #F6C367;
             border-color: #F6C367;
-            color: #0C0F18;
-        }}
-        button:focus-visible {{
+            color: #141414;
+        }
+        button:focus-visible {
             outline: 2px solid #F0B44C !important;
             outline-offset: 2px !important;
-        }}
+        }
 
         /* Chips de follow-up no chat */
-        .followup-row div[data-testid="stButton"] > button {{
-            background: #141926;
-            border: 1px solid #263047;
-            color: #C7D0E2;
+        .followup-row div[data-testid="stButton"] > button {
+            background: #1C1C1C;
+            border: 1px solid #2D2D2D;
+            color: #CCCCCC;
             border-radius: 7px;
             min-height: 38px;
             font-size: 0.82rem;
             font-weight: 500;
-        }}
-        .followup-row div[data-testid="stButton"] > button:hover {{
+        }
+        .followup-row div[data-testid="stButton"] > button:hover {
             border-color: #F0B44C;
-            color: #F4F7FC;
-        }}
+            color: #F5F5F5;
+        }
 
-        /* Ilustração central com brilho suave */
-        .hero-art {{
+        /* Ilustração central com leve brilho */
+        .hero-art {
             display: flex;
             justify-content: center;
-            margin-top: 1.15rem;
+            margin-top: 0.9rem;
             position: relative;
-        }}
-        .hero-art::before {{
+        }
+        .hero-art::before {
             content: "";
             position: absolute;
-            width: 340px;
-            height: 165px;
+            width: 310px;
+            height: 150px;
             top: 22%;
-            background: radial-gradient(circle, rgba(240, 180, 76, 0.14) 0%, transparent 70%);
-            filter: blur(26px);
+            background: radial-gradient(circle, rgba(240, 180, 76, 0.12) 0%, transparent 70%);
+            filter: blur(24px);
             pointer-events: none;
-        }}
-        .hero-art img {{
-            width: min(390px, 88%);
+        }
+        .hero-art img {
+            width: min(345px, 86%);
             height: auto;
             position: relative;
-            filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.55));
-        }}
+            filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.55));
+        }
 
-        /* Chat editorial minimalista */
-        div[data-testid="stChatMessage"] {{
-            background-color: rgba(18, 23, 37, 0.82);
-            border: 1px solid #20283E;
+        /* Chat minimalista cinza escuro */
+        div[data-testid="stChatMessage"] {
+            background-color: #1A1A1A;
+            border: 1px solid #272727;
             border-radius: 10px;
             padding: 0.95rem 1.1rem;
             margin-bottom: 0.7rem;
-        }}
-        div[data-testid="stExpander"] {{
-            background-color: #111624;
-            border: 1px solid #20283E;
+        }
+        div[data-testid="stExpander"] {
+            background-color: #161616;
+            border: 1px solid #272727;
             border-radius: 8px;
-        }}
-        div[data-testid="stChatInput"] {{
-            background-color: #141926;
+        }
+        div[data-testid="stChatInput"] {
+            background-color: #1B1B1B;
             border-radius: 10px;
-        }}
-        .fonte-bloco {{
+        }
+        .fonte-bloco {
             font-size: 0.82rem;
-            color: #B4BED2;
+            color: #B8B8B8;
             line-height: 1.5;
             padding: 0.45rem 0.65rem;
-            background: #0D111C;
-            border: 1px solid #20283E;
+            background: #121212;
+            border: 1px solid #272727;
             border-radius: 6px;
             margin-bottom: 0.65rem;
             white-space: pre-wrap;
-        }}
+        }
         </style>""",
         unsafe_allow_html=True,
     )
@@ -377,8 +373,7 @@ if "mensagens" not in st.session_state:
 if "confirmar_reset" not in st.session_state:
     st.session_state.confirmar_reset = False
 
-em_conversa = bool(st.session_state.mensagens) or ("pergunta_pendente" in st.session_state)
-_injetar_estilo(em_conversa)
+_injetar_estilo()
 
 with st.sidebar:
     if LOGO_PATH.exists():
@@ -434,6 +429,7 @@ except Exception:  # noqa: BLE001
 
 avatar_assistente = str(LOGO_PATH) if LOGO_PATH.exists() else ":material/auto_awesome:"
 avatar_usuario = ":material/person:"
+em_conversa = bool(st.session_state.mensagens) or ("pergunta_pendente" in st.session_state)
 
 st.markdown(
     '<div class="topbar">'
@@ -442,6 +438,12 @@ st.markdown(
     "</div>",
     unsafe_allow_html=True,
 )
+
+# Caixa de mensagem sempre visível para falar direto com o agente
+pergunta_chat = st.chat_input("Pergunte sobre o céu de qualquer cidade...")
+if pergunta_chat:
+    st.session_state.pergunta_pendente = pergunta_chat
+    em_conversa = True
 
 if not em_conversa:
     st.markdown('<h1 class="hero-title">VALE A PENA OLHAR O CÉU?</h1>', unsafe_allow_html=True)
@@ -495,9 +497,7 @@ else:
             st.markdown(m["content"])
             mostrar_ferramentas(m.get("ferramentas", []))
 
-    pergunta = st.chat_input("Pergunte sobre outra cidade, horário ou planeta...")
-    if not pergunta:
-        pergunta = st.session_state.pop("pergunta_pendente", None)
+    pergunta = st.session_state.pop("pergunta_pendente", None)
 
     if pergunta:
         with st.chat_message("user", avatar=avatar_usuario):
@@ -527,7 +527,6 @@ else:
             st.session_state.mensagens.append({"role": "user", "content": pergunta})
             st.session_state.mensagens.append({"role": "assistant", "content": texto, "ferramentas": ferramentas})
 
-    # Botão de tentar novamente em caso de falha transitória
     if st.session_state.get("ultima_pergunta_erro"):
         if st.button("Tentar novamente", type="primary", key="btn_retry"):
             st.session_state.pergunta_pendente = st.session_state.pop("ultima_pergunta_erro")
