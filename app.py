@@ -71,9 +71,9 @@ def _img_b64(caminho: Path) -> str:
     return _img_b64_cached(str(caminho), caminho.stat().st_mtime)
 
 
-def _injetar_estilo() -> None:
-    st.markdown(
-        """<style>
+def _injetar_estilo(em_conversa: bool) -> None:
+    padding_inferior = "6.5rem" if em_conversa else "1rem"
+    css = """<style>
         @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap');
 
         html, body, [class*="css"] {
@@ -85,7 +85,7 @@ def _injetar_estilo() -> None:
         .stApp {
             background-color: #141414;
             background-image:
-                radial-gradient(ellipse 56% 42% at 50% 68%, rgba(240, 180, 76, 0.06), transparent 72%),
+                radial-gradient(ellipse 60% 42% at 50% 82%, rgba(240, 180, 76, 0.08), transparent 72%),
                 radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
             background-size: 100% 100%, 20px 20px;
         }
@@ -102,8 +102,10 @@ def _injetar_estilo() -> None:
 
         .block-container {
             max-width: 680px;
-            padding-top: 1rem;
-            padding-bottom: 6.5rem;
+            padding-top: 0.75rem;
+            padding-bottom: __PADDING_INFERIOR__;
+            position: relative;
+            z-index: 3;
         }
 
         /* Top bar discreta */
@@ -314,28 +316,49 @@ def _injetar_estilo() -> None:
             color: #F5F5F5;
         }
 
-        /* Ilustração central com leve brilho */
+        /* Ilustração fixada na base da página, centralizada e em largura ampla */
         .hero-art {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
             display: flex;
             justify-content: center;
-            margin-top: 0.9rem;
-            position: relative;
+            align-items: flex-end;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+        .stApp:has(section[data-testid="stSidebar"][aria-expanded="true"]) .hero-art {
+            left: 16rem;
         }
         .hero-art::before {
             content: "";
             position: absolute;
-            width: 310px;
-            height: 150px;
-            top: 22%;
-            background: radial-gradient(circle, rgba(240, 180, 76, 0.12) 0%, transparent 70%);
-            filter: blur(24px);
+            width: 620px;
+            height: 220px;
+            bottom: 0;
+            background: radial-gradient(ellipse at bottom, rgba(240, 180, 76, 0.14) 0%, transparent 72%);
+            filter: blur(28px);
             pointer-events: none;
         }
         .hero-art img {
-            width: min(660px, 100%);
+            width: min(1040px, 100%);
+            max-height: 43vh;
             height: auto;
+            object-fit: contain;
+            object-position: bottom center;
+            display: block;
             position: relative;
-            filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.6));
+            filter: drop-shadow(0 -10px 28px rgba(0, 0, 0, 0.55));
+        }
+        @media (max-width: 768px) {
+            .stApp:has(section[data-testid="stSidebar"][aria-expanded="true"]) .hero-art {
+                left: 0;
+            }
+            .hero-art img {
+                max-height: 30vh;
+            }
         }
 
         /* Chat minimalista cinza escuro */
@@ -416,9 +439,8 @@ def _injetar_estilo() -> None:
             color: #B0B0B0;
             line-height: 1.35;
         }
-        </style>""",
-        unsafe_allow_html=True,
-    )
+        </style>""".replace("__PADDING_INFERIOR__", padding_inferior)
+    st.markdown(css, unsafe_allow_html=True)
 
 
 @st.cache_resource(show_spinner=False)
@@ -531,7 +553,8 @@ if "mensagens" not in st.session_state:
 if "confirmar_reset" not in st.session_state:
     st.session_state.confirmar_reset = False
 
-_injetar_estilo()
+em_conversa = bool(st.session_state.mensagens) or ("pergunta_pendente" in st.session_state)
+_injetar_estilo(em_conversa)
 
 with st.sidebar:
     if LOGO_PATH.exists():
@@ -587,7 +610,6 @@ except Exception:  # noqa: BLE001
 
 avatar_assistente = str(LOGO_PATH) if LOGO_PATH.exists() else ":material/auto_awesome:"
 avatar_usuario = ":material/person:"
-em_conversa = bool(st.session_state.mensagens) or ("pergunta_pendente" in st.session_state)
 
 st.markdown(
     '<div class="topbar">'
@@ -596,12 +618,6 @@ st.markdown(
     "</div>",
     unsafe_allow_html=True,
 )
-
-# Caixa de mensagem sempre visível para falar direto com o agente
-pergunta_chat = st.chat_input("Pergunte sobre o céu de qualquer cidade...")
-if pergunta_chat:
-    st.session_state.pergunta_pendente = pergunta_chat
-    em_conversa = True
 
 if not em_conversa:
     st.markdown('<h1 class="hero-title">VALE A PENA OLHAR O CÉU?</h1>', unsafe_allow_html=True)
@@ -644,12 +660,33 @@ if not em_conversa:
         else:
             st.warning("Digite o nome de uma cidade acima (ex.: Cuiabá, São Paulo ou Lisboa) para consultar.")
 
+    # Caixa de mensagem livre posicionada acima da imagem do gato
+    with st.form("pergunta_livre", border=False):
+        c_msg, c_btn = st.columns([5, 1])
+        with c_msg:
+            msg_direta = st.text_input(
+                "Mensagem livre",
+                placeholder="Ou pergunte direto ao AstroGuia...",
+                label_visibility="collapsed",
+                key="input_livre",
+            )
+        with c_btn:
+            enviar_msg = st.form_submit_button("Enviar", use_container_width=True)
+
+    if enviar_msg and msg_direta.strip():
+        st.session_state.pergunta_pendente = msg_direta.strip()
+        st.rerun()
+
     if HERO_PATH.exists():
         st.markdown(
             f'<div class="hero-art"><img src="data:image/png;base64,{_img_b64(HERO_PATH)}" alt="Gato Astrólogo"></div>',
             unsafe_allow_html=True,
         )
 else:
+    pergunta_chat = st.chat_input("Pergunte sobre o céu de qualquer cidade...")
+    if pergunta_chat:
+        st.session_state.pergunta_pendente = pergunta_chat
+
     for m in st.session_state.mensagens:
         with st.chat_message(m["role"], avatar=avatar_usuario if m["role"] == "user" else avatar_assistente):
             if m["role"] == "assistant":
