@@ -18,8 +18,8 @@ load_dotenv()
 
 # Modelo padrão: Groq (gratuito e rápido). Pode ser trocado pela variável LLM_MODEL,
 # no formato "provedor:modelo", por exemplo:
-#   groq:llama-3.3-70b-versatile | openai:gpt-4o-mini | google_genai:gemini-2.5-flash
-MODELO_PADRAO = "groq:llama-3.3-70b-versatile"
+#   groq:openai/gpt-oss-120b | openai:gpt-4o-mini | google_genai:gemini-2.5-flash
+MODELO_PADRAO = "groq:openai/gpt-oss-120b"
 
 CHAVES_POR_PROVEDOR = {
     "groq": "GROQ_API_KEY",
