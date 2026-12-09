@@ -328,7 +328,7 @@ def _injetar_estilo() -> None:
             pointer-events: none;
         }
         .hero-art img {
-            width: min(410px, 90%);
+            width: min(560px, 96%);
             height: auto;
             position: relative;
             filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.6));
