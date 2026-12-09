@@ -102,7 +102,7 @@ def _injetar_estilo(em_conversa: bool) -> None:
 
         .block-container {
             max-width: 680px;
-            padding-top: 0.75rem;
+            padding-top: 0.6rem;
             padding-bottom: __PADDING_INFERIOR__;
             position: relative;
             z-index: 3;
@@ -166,22 +166,26 @@ def _injetar_estilo(em_conversa: bool) -> None:
             padding: 0.85rem 0.45rem 0.35rem 0.45rem;
         }
 
-        section[data-testid="stSidebar"] div[data-testid="stButton"] > button {
+        section[data-testid="stSidebar"] div[data-testid="stButton"] > button,
+        section[data-testid="stSidebar"] button[data-testid="stBaseButton-secondary"] {
             background: transparent;
             border: 1px solid transparent;
             color: #BEBEBE;
+            display: flex !important;
             justify-content: flex-start !important;
             text-align: left !important;
-            padding: 0.46rem 0.6rem;
+            padding: 0.44rem 0.55rem;
             border-radius: 6px;
             font-size: 0.86rem;
             font-weight: 400;
-            min-height: 40px;
+            min-height: 38px;
             transition: background 0.12s ease, color 0.12s ease;
         }
+        section[data-testid="stSidebar"] div[data-testid="stButton"] > button > div,
         section[data-testid="stSidebar"] div[data-testid="stButton"] > button p {
             text-align: left !important;
-            width: 100%;
+            justify-content: flex-start !important;
+            width: 100% !important;
         }
         section[data-testid="stSidebar"] div[data-testid="stButton"] > button:hover {
             background: #1B1B1B;
@@ -210,12 +214,17 @@ def _injetar_estilo(em_conversa: bool) -> None:
             margin: 0.15rem 0 0.4rem 0;
         }
         .hero-sub {
-            text-align: center;
+            display: block;
+            width: 100%;
+            text-align: center !important;
             color: #9A9A9A;
             font-size: 0.88rem;
             line-height: 1.45;
-            max-width: 410px;
-            margin: 0 auto 1.15rem auto;
+            margin: 0 auto 0.9rem auto;
+        }
+        .hero-sub span {
+            display: inline-block;
+            max-width: 440px;
         }
 
         /* Formulário central clean */
@@ -316,48 +325,40 @@ def _injetar_estilo(em_conversa: bool) -> None:
             color: #F5F5F5;
         }
 
-        /* Ilustração fixada na base da página, centralizada e em largura ampla */
+        /* Ilustração centralizada com o formulário, expandida além dos 680px e rente ao rodapé */
         .hero-art {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
+            width: min(940px, 82vw);
+            position: relative;
+            left: 50%;
+            transform: translateX(-50%);
+            margin-top: 0.4rem;
+            margin-bottom: -1.5rem;
             display: flex;
             justify-content: center;
             align-items: flex-end;
             pointer-events: none;
             z-index: 1;
-            overflow: hidden;
-        }
-        .stApp:has(section[data-testid="stSidebar"][aria-expanded="true"]) .hero-art {
-            left: 16rem;
         }
         .hero-art::before {
             content: "";
             position: absolute;
-            width: 620px;
-            height: 220px;
+            width: 580px;
+            height: 200px;
             bottom: 0;
             background: radial-gradient(ellipse at bottom, rgba(240, 180, 76, 0.14) 0%, transparent 72%);
             filter: blur(28px);
             pointer-events: none;
         }
         .hero-art img {
-            width: min(1040px, 100%);
-            max-height: 43vh;
+            width: 100%;
             height: auto;
-            object-fit: contain;
-            object-position: bottom center;
             display: block;
             position: relative;
             filter: drop-shadow(0 -10px 28px rgba(0, 0, 0, 0.55));
         }
-        @media (max-width: 768px) {
-            .stApp:has(section[data-testid="stSidebar"][aria-expanded="true"]) .hero-art {
-                left: 0;
-            }
-            .hero-art img {
-                max-height: 30vh;
+        @media (max-width: 900px) {
+            .hero-art {
+                width: 96vw;
             }
         }
 
@@ -622,7 +623,7 @@ st.markdown(
 if not em_conversa:
     st.markdown('<h1 class="hero-title">VALE A PENA OLHAR O CÉU?</h1>', unsafe_allow_html=True)
     st.markdown(
-        '<p class="hero-sub">Confira cobertura de nuvens, fase da Lua e planetas visíveis em qualquer cidade antes de sair.</p>',
+        '<div class="hero-sub"><span>Confira cobertura de nuvens, fase da Lua e planetas visíveis em qualquer cidade antes de sair.</span></div>',
         unsafe_allow_html=True,
     )
 
